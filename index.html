@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Referral System</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    .box { padding: 15px; border: 1px solid #aaa; border-radius: 8px; margin-bottom: 20px; }
+    button { padding: 10px 15px; border-radius: 6px; border: none; background: #1a73e8; color: #fff; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <h2>🚀 Referral System</h2>
+
+  <div class="box">
+    <p><b>Your Referral Link:</b></p>
+    <input id="refLink" type="text" readonly style="width:100%; padding:10px;">
+    <br><br>
+    <button onclick="copyRef()">📋 Copy Referral Link</button>
+  </div>
+
+  <div class="box">
+    <h3>👥 Invites: <span id="invites">0</span></h3>
+  </div>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <script>
+    // ✅ Telegram WebApp
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    // ✅ استخرج user ID
+    const userID = tg.initDataUnsafe?.user?.id || "0";
+
+    // ✅ استخرج اسم البوت تلقائيًا
+    const botUsername = tg.initDataUnsafe?.receiver?.username || "YourBot";
+
+    // ✅ توليد رابط الإحالة
+    const refUrl = `https://t.me/${botUsername}/start?startapp=ref_${userID}`;
+
+    // ✅ ضع الرابط في الخانة
+    document.getElementById("refLink").value = refUrl;
+
+    // ✅ زر نسخ الرابط
+    function copyRef() {
+      const i = document.getElementById("refLink");
+      i.select();
+      i.setSelectionRange(0, 99999);
+      navigator.clipboard.writeText(i.value);
+      alert("✅ Referral Link Copied!");
+    }
+
+    // ✅ جلب عدد الإحالات من API
+    async function loadInvites() {
+      try {
+        const res = await fetch(`/api/index?action=getRefCount&userID=${userID}`);
+        const data = await res.json();
+        document.getElementById("invites").innerText = data.count || 0;
+      } catch (e) { 
+        console.log("Error:", e);
+      }
+    }
+
+    loadInvites();
+  </script>
+
+</body>
+</html>
